@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Setlistr.ai — Performance Royalty Infrastructure</title>
+  <meta name="description" content="The world's first live performance database. Setlistr captures, verifies, and reports every live performance to PROs automatically.">
+  <link rel="stylesheet" href="/setlistr.css">
+  <style>
+    /* ── HERO ─────────────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 120px 48px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 70% 50%, rgba(201,149,42,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.1s ease forwards;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      width: 24px;
+      height: 1px;
+      background: var(--gold);
+    }
+    .hero-headline {
+      font-family: var(--font-display);
+      font-size: clamp(52px, 7vw, 96px);
+      font-weight: 500;
+      line-height: 1.0;
+      color: var(--ink);
+      max-width: 900px;
+      margin-bottom: 32px;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.2s ease forwards;
+    }
+    .hero-headline em {
+      font-style: italic;
+      color: var(--gold);
+    }
+    .hero-sub {
+      font-size: 18px;
+      font-weight: 300;
+      color: var(--text-secondary);
+      max-width: 520px;
+      line-height: 1.65;
+      margin-bottom: 48px;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.3s ease forwards;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.4s ease forwards;
+    }
+    .hero-trust {
+      margin-top: 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.5s ease forwards;
+    }
+    .hero-visual {
+      position: absolute;
+      right: 48px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 420px;
+      opacity: 0;
+      animation: fadeIn 1s 0.6s ease forwards;
+    }
+    .detection-card {
+      background: var(--ink);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.2);
+    }
+    .detection-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .detection-pulse {
+      width: 8px; height: 8px;
+      background: #22c55e;
+      border-radius: 50%;
+      animation: pulse 2s ease infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+    .detection-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: #22c55e;
+      text-transform: uppercase;
+    }
+    .detection-song {
+      margin-bottom: 16px;
+    }
+    .detection-song-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--off-white);
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+    .detection-song-writer {
+      font-size: 13px;
+      color: rgba(255,255,255,0.4);
+    }
+    .detection-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .detection-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .detection-bar-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: rgba(255,255,255,0.35);
+      letter-spacing: 0.08em;
+      width: 80px;
+      flex-shrink: 0;
+    }
+    .detection-bar-track {
+      flex: 1;
+      height: 3px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .detection-bar-fill {
+      height: 100%;
+      background: var(--gold);
+      border-radius: 2px;
+      animation: barFill 1.2s ease forwards;
+    }
+    @keyframes barFill { from { width: 0; } }
+    .detection-bar-pct {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--gold);
+      width: 36px;
+      text-align: right;
+    }
+    .detection-match-type {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.25);
+      text-transform: uppercase;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* ── MARQUEE STATEMENT ─────────────────────────────────── */
+    .statement-section {
+      padding: 100px 48px;
+      background: var(--ink);
+      text-align: center;
+    }
+    .statement-lines {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .statement-line {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 4vw, 52px);
+      font-weight: 400;
+      color: rgba(255,255,255,0.35);
+      line-height: 1.3;
+      display: block;
+      transition: color 0.3s;
+    }
+    .statement-line.strong {
+      color: var(--off-white);
+      font-weight: 500;
+    }
+    .statement-until {
+      font-family: var(--font-display);
+      font-size: clamp(20px, 2.5vw, 32px);
+      font-style: italic;
+      color: var(--gold);
+      margin-top: 24px;
+      display: block;
+    }
+
+    /* ── PROBLEM ───────────────────────────────────────────── */
+    .problem-section {
+      padding: 120px 48px;
+    }
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 64px;
+      background: var(--border);
+    }
+    .problem-card {
+      background: var(--surface);
+      padding: 48px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .problem-number {
+      font-family: var(--font-display);
+      font-size: 80px;
+      font-weight: 500;
+      color: rgba(0,0,0,0.04);
+      position: absolute;
+      top: -10px;
+      right: 24px;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .problem-title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+    .problem-body {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* ── HOW IT WORKS ──────────────────────────────────────── */
+    .how-section {
+      padding: 120px 48px;
+      background: var(--surface-mid);
+    }
+    .how-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 32px;
+      margin-top: 64px;
+      counter-reset: steps;
+    }
+    .how-step {
+      counter-increment: steps;
+      position: relative;
+    }
+    .how-step::before {
+      content: '0' counter(steps);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      display: block;
+      margin-bottom: 20px;
+    }
+    .how-step-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--ink);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .how-step-icon svg { width: 22px; height: 22px; stroke: var(--gold); fill: none; stroke-width: 1.5; }
+    .how-step h3 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .how-step p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* ── STATS ─────────────────────────────────────────────── */
+    .stats-section {
+      background: var(--ink);
+      padding: 80px 48px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: rgba(255,255,255,0.06);
+    }
+    .stat-cell {
+      background: var(--ink);
+      padding: 48px 40px;
+    }
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 56px;
+      font-weight: 500;
+      color: var(--gold);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .stat-label {
+      font-size: 13px;
+      color: rgba(255,255,255,0.4);
+    }
+
+    /* ── AUDIENCES ─────────────────────────────────────────── */
+    .audience-section {
+      padding: 120px 48px;
+    }
+    .audience-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 64px;
+    }
+    .audience-card {
+      border: 1px solid var(--border);
+      padding: 36px 32px;
+      border-radius: var(--radius-lg);
+      transition: all 0.3s ease;
+      cursor: default;
+    }
+    .audience-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.08);
+    }
+    .audience-icon {
+      width: 44px;
+      height: 44px;
+      background: rgba(201,149,42,0.1);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .audience-icon svg { width: 20px; height: 20px; stroke: var(--gold); fill: none; stroke-width: 1.5; }
+    .audience-card h3 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .audience-card p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* ── REGISTRY PREVIEW ──────────────────────────────────── */
+    .registry-section {
+      background: var(--ink);
+      padding: 120px 48px;
+    }
+    .registry-search {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      margin: 48px 0 32px;
+      max-width: 640px;
+    }
+    .registry-search svg { width: 18px; height: 18px; stroke: rgba(255,255,255,0.3); fill: none; stroke-width: 1.5; flex-shrink: 0; margin-right: 12px; }
+    .registry-search span {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: rgba(255,255,255,0.4);
+      letter-spacing: 0.04em;
+    }
+    .registry-table {
+      width: 100%;
+      border-collapse: collapse;
+      max-width: 900px;
+    }
+    .registry-table th {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.25);
+      text-align: left;
+      padding: 0 16px 16px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .registry-table td {
+      padding: 18px 16px 18px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      font-size: 14px;
+      color: rgba(255,255,255,0.7);
+      vertical-align: middle;
+    }
+    .registry-table tr:hover td { color: rgba(255,255,255,0.9); }
+    .registry-song { font-weight: 500; color: var(--off-white) !important; }
+    .registry-writer { color: rgba(255,255,255,0.4) !important; font-size: 12px; }
+    .confidence-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--gold-light);
+    }
+    .confidence-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--gold);
+      border-radius: 50%;
+    }
+
+    /* ── CTA ───────────────────────────────────────────────── */
+    .cta-section {
+      padding: 120px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 50% 60% at 50% 50%, rgba(201,149,42,0.07) 0%, transparent 70%);
+    }
+    .cta-headline {
+      font-family: var(--font-display);
+      font-size: clamp(40px, 5vw, 72px);
+      font-weight: 500;
+      color: var(--ink);
+      max-width: 700px;
+      margin: 0 auto 16px;
+      line-height: 1.1;
+    }
+    .cta-sub {
+      font-size: 16px;
+      color: var(--text-secondary);
+      margin-bottom: 48px;
+    }
+    .waitlist-form {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      max-width: 480px;
+      margin: 0 auto 16px;
+    }
+    .waitlist-form input {
+      flex: 1;
+      padding: 14px 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-family: var(--font-body);
+      font-size: 14px;
+      background: var(--surface);
+      color: var(--ink);
+      outline: none;
+      transition: border-color var(--transition);
+    }
+    .waitlist-form input:focus { border-color: var(--gold); }
+    .waitlist-success {
+      display: none;
+      background: rgba(201,149,42,0.1);
+      border: 1px solid rgba(201,149,42,0.3);
+      border-radius: var(--radius);
+      padding: 16px 24px;
+      font-size: 14px;
+      color: var(--gold-dark);
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .cta-trust {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 1024px) {
+      .hero-visual { display: none; }
+      .how-steps { grid-template-columns: repeat(2, 1fr); }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .hero { padding: 100px 24px 60px; }
+      .problem-grid { grid-template-columns: 1fr; }
+      .audience-grid { grid-template-columns: 1fr; }
+      .how-steps { grid-template-columns: 1fr; }
+      .waitlist-form { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+
+  <!-- TICKER -->
+  <div class="ticker" style="margin-top:64px;">
+    <div class="ticker-inner">
+      <span class="ticker-item"><span class="ticker-dot"></span>Ryman Auditorium · Nashville, TN · 2026-03-07</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Red Rocks Amphitheatre · Morrison, CO · 2026-03-06</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>The Fillmore · San Francisco, CA · 2026-03-05</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>9:30 Club · Washington, DC · 2026-03-05</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>O2 Academy Brixton · London, UK · 2026-03-04</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Troubadour · West Hollywood, CA · 2026-03-03</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Bridgestone Arena · Nashville, TN · 2026-03-02</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Madison Square Garden · New York, NY · 2026-03-01</span>
+      <!-- Duplicate for seamless loop -->
+      <span class="ticker-item"><span class="ticker-dot"></span>Ryman Auditorium · Nashville, TN · 2026-03-07</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Red Rocks Amphitheatre · Morrison, CO · 2026-03-06</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>The Fillmore · San Francisco, CA · 2026-03-05</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>9:30 Club · Washington, DC · 2026-03-05</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>O2 Academy Brixton · London, UK · 2026-03-04</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Troubadour · West Hollywood, CA · 2026-03-03</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Bridgestone Arena · Nashville, TN · 2026-03-02</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Madison Square Garden · New York, NY · 2026-03-01</span>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <p class="hero-eyebrow">Performance Royalty Infrastructure</p>
+    <h1 class="hero-headline">Every live<br>performance<br>generates <em>royalties.</em><br>We capture them.</h1>
+    <p class="hero-sub">Setlistr automatically detects, verifies, and reports live performances to PROs — at the composition level. No manual submission. No missed royalties.</p>
+    <div class="hero-actions">
+      <a href="/estimator" class="btn btn-primary" style="font-size:14px;padding:16px 32px;">Calculate Your Missing Royalties →</a>
+      <a href="/product" class="btn btn-outline">See How It Works</a>
+    </div>
+    <p class="hero-trust">No signup required &nbsp;·&nbsp; See your estimate in 60 seconds</p>
+
+    <!-- Live Detection Card -->
+    <div class="hero-visual">
+      <div class="detection-card">
+        <div class="detection-header">
+          <div class="detection-pulse"></div>
+          <span class="detection-status">Live Detection Active</span>
+        </div>
+        <div class="detection-song">
+          <div class="detection-song-title">Tennessee Whiskey</div>
+          <div class="detection-song-writer">Chris Stapleton · Red Rocks Amphitheatre</div>
+        </div>
+        <div class="detection-bars">
+          <div class="detection-bar-row">
+            <span class="detection-bar-label">Melodic</span>
+            <div class="detection-bar-track"><div class="detection-bar-fill" style="width:98%"></div></div>
+            <span class="detection-bar-pct">98%</span>
+          </div>
+          <div class="detection-bar-row">
+            <span class="detection-bar-label">Lyric</span>
+            <div class="detection-bar-track"><div class="detection-bar-fill" style="width:96%"></div></div>
+            <span class="detection-bar-pct">96%</span>
+          </div>
+          <div class="detection-bar-row">
+            <span class="detection-bar-label">Structure</span>
+            <div class="detection-bar-track"><div class="detection-bar-fill" style="width:99%"></div></div>
+            <span class="detection-bar-pct">99%</span>
+          </div>
+        </div>
+        <div class="detection-match-type">Composition match · Not audio fingerprint</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATEMENT -->
+  <section class="statement-section">
+    <div class="statement-lines scroll-reveal">
+      <span class="statement-line">Streaming has Spotify.</span>
+      <span class="statement-line">Radio has Mediabase.</span>
+      <span class="statement-line strong">Live music has nothing.</span>
+      <span class="statement-until">Until now.</span>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section class="problem-section">
+    <div class="container">
+      <p class="section-label scroll-reveal">The Problem</p>
+      <h2 class="scroll-reveal" style="font-family:var(--font-display);font-size:clamp(32px,4vw,52px);font-weight:500;max-width:600px;line-height:1.15;">Live music runs on<br>incomplete data.</h2>
+      <div class="problem-grid scroll-reveal">
+        <div class="problem-card">
+          <span class="problem-number">1</span>
+          <h3 class="problem-title">Setlists are rarely reported</h3>
+          <p class="problem-body">73% of live performances are never submitted to PROs. Most artists don't know they're owed money. Most venues don't file. The royalties expire unclaimed after three years.</p>
+        </div>
+        <div class="problem-card">
+          <span class="problem-number">2</span>
+          <h3 class="problem-title">Billions misallocated annually</h3>
+          <p class="problem-body">$2.4B in live royalties go unclaimed every year. Without accurate setlist data, PROs redistribute this money using internal formulas — not actual performances.</p>
+        </div>
+        <div class="problem-card">
+          <span class="problem-number">3</span>
+          <h3 class="problem-title">No unified performance database</h3>
+          <p class="problem-body">There is no authoritative global record of what songs were performed live, where, when, or by whom. Setlistr is building that database — one verified performance at a time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-section">
+    <div class="container">
+      <p class="section-label scroll-reveal">How It Works</p>
+      <h2 class="scroll-reveal" style="font-family:var(--font-display);font-size:clamp(32px,4vw,52px);font-weight:500;max-width:500px;line-height:1.15;">Four steps. Zero manual work.</h2>
+      <div class="how-steps">
+        <div class="how-step scroll-reveal">
+          <div class="how-step-icon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+          </div>
+          <h3>Capture</h3>
+          <p>Setlistr listens passively during the performance. No audio is recorded or stored — only acoustic fingerprints are processed in real time.</p>
+        </div>
+        <div class="how-step scroll-reveal">
+          <div class="how-step-icon">
+            <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><path d="M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z"/></svg>
+          </div>
+          <h3>Identify</h3>
+          <p>AI matches songs at the composition level — not the recording. A live cover of Fast Car is correctly identified as Tracy Chapman's composition, regardless of key, tempo, or arrangement.</p>
+        </div>
+        <div class="how-step scroll-reveal">
+          <div class="how-step-icon">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+          <h3>Report</h3>
+          <p>Setlistr formats the verified setlist to PRO specifications for ASCAP, BMI, SOCAN, PRS, and more. One submission covers all relevant territories simultaneously.</p>
+        </div>
+        <div class="how-step scroll-reveal">
+          <div class="how-step-icon">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          </div>
+          <h3>Collect</h3>
+          <p>Royalties flow to the right people. Every submission is timestamped, confidence-scored, and stored in the global performance registry as a permanent public record.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats-section">
+    <div class="container">
+      <div class="stats-grid scroll-reveal">
+        <div class="stat-cell">
+          <div class="stat-value">$13B</div>
+          <div class="stat-label">Global performance royalties collected annually</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-value">73%</div>
+          <div class="stat-label">Of live performances never reported to PROs</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-value">$2.4B</div>
+          <div class="stat-label">In unclaimed live royalties annually</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-value">0</div>
+          <div class="stat-label">Unified live performance databases — before Setlistr</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AUDIENCES -->
+  <section class="audience-section">
+    <div class="container">
+      <p class="section-label scroll-reveal">Built For</p>
+      <h2 class="scroll-reveal" style="font-family:var(--font-display);font-size:clamp(32px,4vw,52px);font-weight:500;line-height:1.15;">Every stakeholder<br>in live music.</h2>
+      <div class="audience-grid">
+        <div class="audience-card scroll-reveal">
+          <div class="audience-icon"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+          <h3>Songwriters</h3>
+          <p>Find every unreported performance of your compositions. Recover royalties you didn't know you were owed — automatically, across all territories.</p>
+        </div>
+        <div class="audience-card scroll-reveal">
+          <div class="audience-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.58-7 8-7s8 3 8 7"/></svg></div>
+          <h3>Artists & Managers</h3>
+          <p>Automate your entire PRO reporting workflow. Never manually submit a setlist again. Track royalty status across every show on the tour.</p>
+        </div>
+        <div class="audience-card scroll-reveal">
+          <div class="audience-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+          <h3>Publishers</h3>
+          <p>Monitor your entire catalog's live performance activity. Identify unreported cover performances. Bulk export PRO-formatted reports for your whole roster.</p>
+        </div>
+        <div class="audience-card scroll-reveal">
+          <div class="audience-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+          <h3>Venues</h3>
+          <p>Automated PRO compliance reporting for every show. Fulfil your setlist submission obligations without adding staff or manual workload.</p>
+        </div>
+        <div class="audience-card scroll-reveal">
+          <div class="audience-icon"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+          <h3>Labels</h3>
+          <p>Track roster activity and identify revenue gaps in real time. See which artists are building live audiences before anyone else.</p>
+        </div>
+        <div class="audience-card scroll-reveal">
+          <div class="audience-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg></div>
+          <h3>PROs & Administrators</h3>
+          <p>Receive higher-quality, pre-verified setlist data in your required format. Reduce manual matching workload. Improve distribution accuracy.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REGISTRY PREVIEW -->
+  <section class="registry-section">
+    <div class="container">
+      <p class="section-label" style="color:rgba(201,149,42,0.8);">The Global Registry</p>
+      <h2 style="font-family:var(--font-display);font-size:clamp(32px,4vw,52px);font-weight:500;color:var(--off-white);line-height:1.15;max-width:580px;">The IMDb of live music.<br><em style="color:var(--gold);">Verified. Permanent. Public.</em></h2>
+      <div class="registry-search scroll-reveal">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>Search artist, song, songwriter, venue…</span>
+      </div>
+      <table class="registry-table scroll-reveal">
+        <thead>
+          <tr>
+            <th>Song</th>
+            <th>Venue</th>
+            <th>Date</th>
+            <th>Confidence</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="registry-song">Tennessee Whiskey</div><div class="registry-writer">Chris Stapleton</div></td>
+            <td>Red Rocks Amphitheatre, CO</td>
+            <td style="font-family:var(--font-mono);font-size:12px;">2026-03-06</td>
+            <td><span class="confidence-badge">99%</span></td>
+          </tr>
+          <tr>
+            <td><div class="registry-song">Fast Car</div><div class="registry-writer">Tracy Chapman</div></td>
+            <td>Ryman Auditorium, Nashville</td>
+            <td style="font-family:var(--font-mono);font-size:12px;">2026-03-05</td>
+            <td><span class="confidence-badge">96%</span></td>
+          </tr>
+          <tr>
+            <td><div class="registry-song">Wagon Wheel</div><div class="registry-writer">Ketch Secor / Bob Dylan</div></td>
+            <td>9:30 Club, Washington DC</td>
+            <td style="font-family:var(--font-mono);font-size:12px;">2026-03-05</td>
+            <td><span class="confidence-badge">98%</span></td>
+          </tr>
+          <tr>
+            <td><div class="registry-song">Something in the Orange</div><div class="registry-writer">Zach Bryan</div></td>
+            <td>The Fillmore, San Francisco</td>
+            <td style="font-family:var(--font-mono);font-size:12px;">2026-03-04</td>
+            <td><span class="confidence-badge">97%</span></td>
+          </tr>
+          <tr>
+            <td><div class="registry-song">Take Me Home, Country Roads</div><div class="registry-writer">Denver / Danoff / Nivert</div></td>
+            <td>O2 Academy Brixton, London</td>
+            <td style="font-family:var(--font-mono);font-size:12px;">2026-03-04</td>
+            <td><span class="confidence-badge">94%</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top:32px;">
+        <a href="/registry" class="btn btn-outline-light">Explore the Full Registry →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA / WAITLIST -->
+  <section class="cta-section">
+    <div class="container">
+      <h2 class="cta-headline scroll-reveal">Start capturing<br>unclaimed royalties.</h2>
+      <p class="cta-sub scroll-reveal">Join the waitlist. Be first when we launch.</p>
+      <div id="waitlist-form" class="waitlist-form scroll-reveal">
+        <input type="email" placeholder="your@email.com" required>
+        <button type="submit" class="btn btn-primary" onclick="handleWaitlist(event)">Join Waitlist</button>
+      </div>
+      <div id="waitlist-success" class="waitlist-success">
+        ✓ &nbsp;You're on the list. We'll be in touch before launch.
+      </div>
+      <p class="cta-trust scroll-reveal">No spam. No sharing. Unsubscribe anytime. · Currently in closed beta.</p>
+      <div style="margin-top:48px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap;" class="scroll-reveal">
+        <a href="/investor" class="btn btn-outline">Investor Information</a>
+        <a href="/estimator" class="btn btn-dark">Calculate Your Royalties</a>
+      </div>
+    </div>
+  </section>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="/setlistr-components.js"></script>
+  <script>
+    renderNav('Home');
+    renderFooter();
+
+    function handleWaitlist(e) {
+      e.preventDefault();
+      const input = document.querySelector('#waitlist-form input');
+      const email = input.value.trim();
+      if (!email || !email.includes('@')) {
+        input.style.borderColor = '#c0392b';
+        return;
+      }
+      const existing = JSON.parse(localStorage.getItem('sl_waitlist') || '[]');
+      if (!existing.includes(email)) { existing.push(email); localStorage.setItem('sl_waitlist', JSON.stringify(existing)); }
+      document.getElementById('waitlist-form').style.display = 'none';
+      document.getElementById('waitlist-success').style.display = 'block';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — Setlistr.ai</title>
+  <link rel="stylesheet" href="/setlistr.css">
+  <style>
+    .about-page { padding: 120px 48px 80px; }
+    .about-inner { max-width: 860px; margin: 0 auto; }
+    .about-hero { margin-bottom: 80px; }
+    .about-hero h1 { font-family: var(--font-display); font-size: clamp(44px,6vw,80px); font-weight: 500; line-height: 1.0; margin-bottom: 24px; }
+    .about-hero .lede { font-size: 20px; color: var(--text-secondary); line-height: 1.65; max-width: 620px; margin-bottom: 32px; }
+    .divider { height: 1px; background: var(--border); margin: 56px 0; }
+    .about-section { margin-bottom: 56px; }
+    .about-section h2 { font-family: var(--font-display); font-size: 32px; font-weight: 500; margin-bottom: 16px; line-height: 1.15; }
+    .about-section p { font-size: 15px; color: var(--text-secondary); line-height: 1.75; margin-bottom: 14px; }
+    .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin: 32px 0; }
+    .match-col h4 { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 16px; }
+    .match-col.yes h4 { color: var(--gold); }
+    .match-col.no h4 { color: var(--text-muted); }
+    .match-item { padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .match-item strong { display: block; color: var(--ink); margin-bottom: 2px; }
+    .match-item span { color: var(--text-secondary); font-size: 13px; }
+    .match-col.no .match-item strong { color: var(--text-secondary); }
+    .trust-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 32px 0; }
+    .trust-item { padding: 24px; background: var(--surface-mid); border-radius: var(--radius-lg); }
+    .trust-item h4 { font-family: var(--font-display); font-size: 18px; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+    .trust-item p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin: 0; }
+    @media (max-width: 768px) {
+      .about-page { padding: 100px 24px 60px; }
+      .match-grid, .trust-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+  <div class="about-page">
+    <div class="about-inner">
+      <div class="about-hero fade-up">
+        <p class="section-label">About Setlistr</p>
+        <h1>Building the performance<br>data layer for music.</h1>
+        <p class="lede">Streaming has Spotify analytics. Radio has Mediabase and Nielsen. Live music — the fastest-growing segment of the entire music industry — has no equivalent. Until now.</p>
+      </div>
+
+      <div class="about-section scroll-reveal">
+        <p class="section-label">The Problem</p>
+        <h2>Live music generates billions in royalties but lacks reliable performance data.</h2>
+        <p>Every time a song is performed live in a venue with a blanket PRO license, the songwriter is owed a performance royalty. The venues pay. The PROs collect. But without accurate setlist data, no one knows who to pay.</p>
+        <p>Most performances are never reported. Manual setlist submission is inconsistent, incomplete, and often weeks delayed. ASCAP and BMI auto-track only the top 300 grossing tours. Everyone else self-reports — and most don't bother.</p>
+        <p>When royalties sit unclaimed for three years, PROs redistribute them using market share formulas — not actual performances. That means the money goes to whoever has the most market share, not whoever actually performed.</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="about-section scroll-reveal">
+        <p class="section-label">The Opportunity</p>
+        <h2>Streaming and radio have analytics infrastructure. Live music does not.</h2>
+        <p>Setlistr uses AI-powered composition matching to identify songs at the composition level — not the recording level. This matters because royalties are paid to compositions (the underlying song), not recordings (the specific studio version).</p>
+        <p>A live performance of "Fast Car" is Tracy Chapman's composition whether it's performed by Tracy Chapman, Luke Combs, or a folk singer in a 200-cap venue. Recording fingerprinting fails in these cases. Composition matching doesn't.</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="about-section scroll-reveal">
+        <p class="section-label">Technical Approach</p>
+        <h2>We identify compositions, not performances.</h2>
+        <div class="match-grid">
+          <div class="match-col yes">
+            <h4>We match</h4>
+            <div class="match-item"><strong>Lyrics</strong><span>Phonetic matching of sung lyrics, accounting for live vocal variation.</span></div>
+            <div class="match-item"><strong>Melodic patterns</strong><span>Core melodic structure, independent of key or tempo changes.</span></div>
+            <div class="match-item"><strong>Structural signals</strong><span>Verse-chorus structure, harmonic progression, rhythmic patterns.</span></div>
+          </div>
+          <div class="match-col no">
+            <h4>We don't match</h4>
+            <div class="match-item"><strong>Recordings</strong><span>We don't identify specific studio versions or track releases.</span></div>
+            <div class="match-item"><strong>Arrangements</strong><span>Live instrumentation, tempo, and arrangement variations are ignored.</span></div>
+            <div class="match-item"><strong>Performers</strong><span>Artist identity comes from venue/tour data, not audio analysis.</span></div>
+          </div>
+        </div>
+        <p style="font-style:italic;">This distinction is why Setlistr works where recording fingerprinting fails.</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="about-section scroll-reveal">
+        <p class="section-label">The Mission</p>
+        <h2>Ensure every performance is recognized and every songwriter gets paid.</h2>
+        <p>We create a trusted performance dataset with verifiable proof bundles, confidence scores, and audit trails — building the infrastructure that the live music industry has always needed.</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="about-section scroll-reveal">
+        <p class="section-label">Trust &amp; Compliance</p>
+        <h2>Built with privacy and accuracy at the core.</h2>
+        <div class="trust-grid">
+          <div class="trust-item">
+            <h4>No audio stored</h4>
+            <p>We generate and store only acoustic fingerprints, not audio files. No performance recordings exist on our servers.</p>
+          </div>
+          <div class="trust-item">
+            <h4>Artist approval required</h4>
+            <p>No performance data is submitted to PROs without artist verification and approval.</p>
+          </div>
+          <div class="trust-item">
+            <h4>PRO workflow integration</h4>
+            <p>We format data to PRO specifications and provide audit-grade documentation for every submission.</p>
+          </div>
+          <div class="trust-item">
+            <h4>Human review layer</h4>
+            <p>All automated matches include confidence scores. Low-confidence matches are flagged for human review before submission.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div style="text-align:center;padding:48px 0;" class="scroll-reveal">
+        <h2 style="font-family:var(--font-display);font-size:40px;font-weight:500;margin-bottom:16px;">Ready to recover your royalties?</h2>
+        <p style="color:var(--text-secondary);margin-bottom:32px;">See how much you may be leaving on the table.</p>
+        <a href="/estimator" class="btn btn-primary" style="font-size:14px;padding:16px 32px;">Calculate Your Missing Royalties →</a>
+      </div>
+    </div>
+  </div>
+  <div id="footer-placeholder"></div>
+  <script src="/setlistr-components.js"></script>
+  <script>renderNav('About'); renderFooter();</script>
+</body>
+</html>
